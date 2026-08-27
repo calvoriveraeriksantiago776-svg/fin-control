@@ -1,0 +1,4173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinControl</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+:root{
+    --fondo:#f5f7fb;
+    --card:#ffffff;
+    --texto:#172033;
+    --secundario:#7b8496;
+    --borde:#e7eaf0;
+    --azul:#2563eb;
+    --verde:#16a34a;
+    --rojo:#dc2626;
+    --sombra:0 10px 30px rgba(20,30,50,.08);
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:var(--fondo);
+    color:var(--texto);
+    min-height:100vh;
+    padding-bottom:105px;
+    transition:
+        background .4s ease,
+        color .4s ease;
+}
+
+body.oscuro{
+    --fondo:#0b1220;
+    --card:#151e2d;
+    --texto:#f8fafc;
+    --secundario:#9ca8ba;
+    --borde:#273449;
+    --sombra:0 10px 30px rgba(0,0,0,.25);
+}
+
+/* ================================
+   ANIMACIONES GENERALES
+================================ */
+
+@keyframes aparecer{
+    from{
+        opacity:0;
+        transform:translateY(18px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+@keyframes subir{
+    from{
+        opacity:0;
+        transform:translateY(30px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+@keyframes zoom{
+    from{
+        opacity:0;
+        transform:scale(.88);
+    }
+    to{
+        opacity:1;
+        transform:scale(1);
+    }
+}
+
+@keyframes pulso{
+    0%,100%{
+        transform:scale(1);
+    }
+    50%{
+        transform:scale(1.04);
+    }
+}
+
+@keyframes brillo{
+    0%{
+        box-shadow:0 0 0 0 rgba(37,99,235,.4);
+    }
+    70%{
+        box-shadow:0 0 0 12px rgba(37,99,235,0);
+    }
+    100%{
+        box-shadow:0 0 0 0 rgba(37,99,235,0);
+    }
+}
+
+@keyframes barra{
+    from{
+        width:0!important;
+    }
+}
+
+@keyframes fotoEntrada{
+    from{
+        opacity:0;
+        transform:scale(.5) rotate(-15deg);
+    }
+    to{
+        opacity:1;
+        transform:scale(1) rotate(0);
+    }
+}
+
+@keyframes tarjetaEntrada{
+    from{
+        opacity:0;
+        transform:perspective(700px)
+                  rotateX(20deg)
+                  translateY(35px);
+    }
+    to{
+        opacity:1;
+        transform:perspective(700px)
+                  rotateX(0)
+                  translateY(0);
+    }
+}
+
+@keyframes metaEntrada{
+    from{
+        opacity:0;
+        transform:translateX(-25px);
+    }
+    to{
+        opacity:1;
+        transform:translateX(0);
+    }
+}
+
+@keyframes movimientoEntrada{
+    from{
+        opacity:0;
+        transform:translateX(25px);
+    }
+    to{
+        opacity:1;
+        transform:translateX(0);
+    }
+}
+
+@keyframes menuEntrada{
+    from{
+        opacity:0;
+        transform:translateX(-50%) translateY(30px);
+    }
+    to{
+        opacity:1;
+        transform:translateX(-50%) translateY(0);
+    }
+}
+
+/* ================================
+   APP
+================================ */
+
+.app{
+    width:100%;
+    max-width:550px;
+    margin:auto;
+    padding:20px 18px 30px;
+}
+
+/* ================================
+   HEADER
+================================ */
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:24px;
+    animation:aparecer .6s ease;
+}
+
+.logo-area{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.logo-icon{
+    width:48px;
+    height:48px;
+    border-radius:15px;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    font-size:24px;
+    box-shadow:0 8px 20px rgba(37,99,235,.25);
+    transition:.3s;
+}
+
+.logo-icon:hover{
+    transform:rotate(-8deg) scale(1.08);
+}
+
+.logo{
+    font-size:21px;
+    font-weight:800;
+}
+
+.logo span{
+    display:block;
+    font-size:12px;
+    font-weight:400;
+    color:var(--secundario);
+    margin-top:3px;
+}
+
+.usuario-header{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.usuario-foto-header{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    object-fit:cover;
+    border:2px solid var(--azul);
+    display:none;
+    animation:fotoEntrada .5s ease;
+}
+
+.usuario-foto-header.visible{
+    display:block;
+}
+
+.usuario-icono-header{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+}
+
+.usuario-nombre{
+    font-size:12px;
+    color:var(--secundario);
+    max-width:90px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.btn-tema{
+    border:1px solid var(--borde);
+    background:var(--card);
+    width:40px;
+    height:40px;
+    border-radius:12px;
+    font-size:18px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.btn-tema:hover{
+    transform:rotate(20deg) scale(1.08);
+}
+
+.btn-tema:active{
+    transform:scale(.88);
+}
+
+/* ================================
+   PANTALLAS
+================================ */
+
+.pantalla{
+    display:none;
+}
+
+.pantalla.activa{
+    display:block;
+    animation:aparecer .45s ease;
+}
+
+/* ================================
+   SALDO
+================================ */
+
+.card-saldo{
+    background:linear-gradient(135deg,#111827,#1e3a8a 70%,#2563eb);
+    color:white;
+    padding:26px;
+    border-radius:28px;
+    margin-bottom:15px;
+    box-shadow:0 18px 35px rgba(30,64,175,.22);
+    animation:subir .6s ease;
+    transition:.35s;
+}
+
+.card-saldo:hover{
+    transform:translateY(-3px);
+    box-shadow:0 22px 40px rgba(30,64,175,.28);
+}
+
+.saldo-usuario{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+}
+
+.avatar-saldo{
+    width:58px;
+    height:58px;
+    border-radius:18px;
+    background:rgba(255,255,255,.18);
+    border:2px solid rgba(255,255,255,.45);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:30px;
+    overflow:hidden;
+    transition:.3s;
+}
+
+.avatar-saldo img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    animation:fotoEntrada .5s ease;
+}
+
+.saldo-usuario-info strong{
+    display:block;
+    font-size:16px;
+}
+
+.saldo-usuario-info span{
+    display:block;
+    margin-top:3px;
+    color:#cbd5e1;
+    font-size:11px;
+}
+
+.card-saldo small{
+    color:#cbd5e1;
+    font-size:11px;
+}
+
+.card-saldo h1{
+    font-size:38px;
+    margin:9px 0 24px;
+    animation:aparecer .7s ease;
+}
+
+.saldo-info{
+    display:flex;
+    gap:40px;
+}
+
+.saldo-info div{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+
+/* ================================
+   TARJETA
+================================ */
+
+.tarjeta-financiera{
+    margin:15px 0 18px;
+    padding:20px;
+    border-radius:22px;
+    background:linear-gradient(135deg,#172033,#334155);
+    color:white;
+    box-shadow:0 15px 30px rgba(15,23,42,.2);
+    animation:tarjetaEntrada .8s ease;
+    transition:.4s;
+}
+
+.tarjeta-financiera:hover{
+    transform:translateY(-5px) rotateX(2deg);
+    box-shadow:0 20px 40px rgba(15,23,42,.28);
+}
+
+.tarjeta-top{
+    display:flex;
+    justify-content:space-between;
+}
+
+.tarjeta-chip{
+    width:40px;
+    height:28px;
+    border-radius:7px;
+    background:#e5e7eb;
+}
+
+.tarjeta-contactless{
+    font-size:22px;
+}
+
+.tarjeta-numero{
+    margin:25px 0 18px;
+    font-size:17px;
+    letter-spacing:3px;
+}
+
+.tarjeta-bottom{
+    display:flex;
+    justify-content:space-between;
+}
+
+.tarjeta-bottom small{
+    display:block;
+    font-size:8px;
+    opacity:.65;
+    margin-bottom:3px;
+}
+
+.tarjeta-bottom strong{
+    font-size:11px;
+}
+
+/* ================================
+   CARDS
+================================ */
+
+.resumen{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:22px;
+}
+
+.card{
+    background:var(--card);
+    border:1px solid var(--borde);
+    border-radius:20px;
+    padding:18px;
+    box-shadow:var(--sombra);
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 15px 35px rgba(20,30,50,.12);
+}
+
+.card small{
+    color:var(--secundario);
+}
+
+.card h2{
+    margin-top:8px;
+}
+
+.verde{
+    color:var(--verde);
+}
+
+.rojo{
+    color:var(--rojo);
+}
+
+.titulo{
+    font-size:19px;
+    margin:26px 0 12px;
+}
+
+.descripcion{
+    color:var(--secundario);
+    margin:5px 0 20px;
+    font-size:14px;
+}
+
+/* ================================
+   PRESUPUESTO
+================================ */
+
+.presupuesto{
+    background:var(--card);
+    border:1px solid var(--borde);
+    padding:20px;
+    border-radius:20px;
+    box-shadow:var(--sombra);
+}
+
+.presupuesto-top{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:15px;
+}
+
+.barra{
+    width:100%;
+    height:10px;
+    background:#e5e7eb;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.oscuro .barra{
+    background:#273449;
+}
+
+.barra div{
+    height:100%;
+    width:0%;
+    background:#16a34a;
+    border-radius:20px;
+    transition:width 1s cubic-bezier(.2,.8,.2,1);
+}
+
+.presupuesto-texto{
+    margin-top:10px;
+    color:var(--secundario);
+    font-size:13px;
+}
+
+/* ================================
+   GRAFICA
+================================ */
+
+.grafica{
+    background:var(--card);
+    border:1px solid var(--borde);
+    border-radius:22px;
+    padding:18px;
+    margin-top:15px;
+    box-shadow:var(--sombra);
+    animation:aparecer .7s ease;
+}
+
+.grafica h3{
+    margin-bottom:12px;
+}
+
+canvas{
+    width:100%;
+    height:220px;
+    display:block;
+}
+
+/* ================================
+   FORMULARIOS
+================================ */
+
+.formulario{
+    background:var(--card);
+    border:1px solid var(--borde);
+    padding:20px;
+    border-radius:22px;
+    box-shadow:var(--sombra);
+}
+
+input,
+select{
+    width:100%;
+    padding:14px;
+    border:1px solid var(--borde);
+    border-radius:13px;
+    font-size:15px;
+    margin-bottom:10px;
+    outline:none;
+    background:var(--card);
+    color:var(--texto);
+    transition:.25s;
+}
+
+input:focus,
+select:focus{
+    border-color:var(--azul);
+    transform:translateY(-1px);
+    box-shadow:0 5px 15px rgba(37,99,235,.1);
+}
+
+.btn{
+    width:100%;
+    border:none;
+    padding:14px;
+    border-radius:13px;
+    font-size:15px;
+    cursor:pointer;
+    margin-bottom:10px;
+    font-weight:700;
+    transition:.25s;
+}
+
+.btn:hover{
+    transform:translateY(-2px);
+    filter:brightness(1.05);
+}
+
+.btn:active{
+    transform:scale(.96);
+}
+
+.btn-ingreso{
+    background:#16a34a;
+    color:white;
+}
+
+.btn-gasto{
+    background:#dc2626;
+    color:white;
+}
+
+.btn-azul{
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    color:white;
+}
+
+.btn-rojo{
+    background:#dc2626;
+    color:white;
+}
+
+/* ================================
+   FILTROS
+================================ */
+
+.filtros-movimientos{
+    background:var(--card);
+    border:1px solid var(--borde);
+    padding:16px;
+    border-radius:20px;
+    box-shadow:var(--sombra);
+    margin-bottom:18px;
+}
+
+.filtros-titulo{
+    font-size:14px;
+    font-weight:bold;
+    margin-bottom:12px;
+}
+
+.filtro-busqueda{
+    position:relative;
+}
+
+.filtro-busqueda span{
+    position:absolute;
+    left:14px;
+    top:14px;
+}
+
+.filtro-busqueda input{
+    padding-left:43px;
+}
+
+.filtros-fila{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+}
+
+.btn-limpiar{
+    background:var(--fondo);
+    color:var(--texto);
+    border:1px solid var(--borde);
+    margin-top:10px;
+}
+
+.resultados-filtro{
+    color:var(--secundario);
+    font-size:12px;
+    text-align:center;
+}
+
+/* ================================
+   MOVIMIENTOS
+================================ */
+
+.movimiento{
+    background:var(--card);
+    border:1px solid var(--borde);
+    padding:15px;
+    border-radius:18px;
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    box-shadow:var(--sombra);
+    animation:movimientoEntrada .4s ease;
+    transition:.3s;
+}
+
+.movimiento:hover{
+    transform:translateX(4px);
+}
+
+.mov-info{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+}
+
+.mov-icon{
+    width:43px;
+    height:43px;
+    border-radius:14px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-shrink:0;
+    transition:.3s;
+}
+
+.movimiento:hover .mov-icon{
+    transform:scale(1.1) rotate(-5deg);
+}
+
+.icon-ingreso{
+    background:#dcfce7;
+}
+
+.icon-gasto{
+    background:#fee2e2;
+}
+
+.mov-info strong{
+    display:block;
+    max-width:220px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.mov-info small{
+    display:block;
+    color:var(--secundario);
+    margin-top:4px;
+}
+
+.eliminar{
+    border:none;
+    background:transparent;
+    cursor:pointer;
+    padding:6px;
+    transition:.2s;
+}
+
+.eliminar:hover{
+    transform:scale(1.2);
+}
+
+.vacio{
+    text-align:center;
+    color:var(--secundario);
+    padding:30px;
+    background:var(--card);
+    border-radius:18px;
+    border:1px dashed var(--borde);
+    animation:aparecer .4s ease;
+}
+
+.mensaje{
+    text-align:center;
+    padding:8px;
+    font-weight:bold;
+    font-size:13px;
+    animation:aparecer .3s ease;
+}
+
+/* ================================
+   ESTADISTICAS
+================================ */
+
+.stat{
+    background:var(--card);
+    border:1px solid var(--borde);
+    padding:17px;
+    border-radius:17px;
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    box-shadow:var(--sombra);
+    animation:movimientoEntrada .4s ease;
+    transition:.3s;
+}
+
+.stat:hover{
+    transform:translateX(5px);
+}
+
+/* ================================
+   METAS
+================================ */
+
+.meta{
+    background:var(--card);
+    border:1px solid var(--borde);
+    padding:19px;
+    border-radius:20px;
+    margin-bottom:12px;
+    box-shadow:var(--sombra);
+    animation:metaEntrada .5s ease;
+    transition:.3s;
+}
+
+.meta:hover{
+    transform:translateY(-3px);
+}
+
+.meta-header{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+}
+
+.meta-porcentaje{
+    color:var(--verde);
+    font-weight:bold;
+}
+
+.meta-info{
+    display:flex;
+    justify-content:space-between;
+    color:var(--secundario);
+    font-size:12px;
+    margin-bottom:10px;
+}
+
+.meta-barra{
+    height:10px;
+    background:#e5e7eb;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.oscuro .meta-barra{
+    background:#273449;
+}
+
+.meta-barra div{
+    height:100%;
+    background:#16a34a;
+    transition:width 1s cubic-bezier(.2,.8,.2,1);
+}
+
+.eliminar-meta{
+    margin-top:12px;
+    border:none;
+    background:#fee2e2;
+    color:#dc2626;
+    padding:8px 12px;
+    border-radius:9px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.eliminar-meta:hover{
+    transform:scale(1.05);
+}
+
+.meta-completada{
+    color:#16a34a;
+    font-weight:bold;
+    margin-top:10px;
+    animation:pulso 1.5s infinite;
+}
+
+/* ================================
+   PERFIL
+================================ */
+
+.perfil{
+    background:var(--card);
+    border:1px solid var(--borde);
+    border-radius:22px;
+    padding:20px;
+    margin-bottom:15px;
+    box-shadow:var(--sombra);
+    animation:subir .5s ease;
+}
+
+.perfil-foto-contenedor{
+    width:110px;
+    height:110px;
+    margin:0 auto 15px;
+    position:relative;
+}
+
+.foto-perfil{
+    width:110px;
+    height:110px;
+    object-fit:cover;
+    border-radius:50%;
+    border:4px solid var(--azul);
+    display:none;
+}
+
+.foto-perfil.visible{
+    display:block;
+    animation:fotoEntrada .6s ease;
+}
+
+.perfil-icono{
+    width:110px;
+    height:110px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:45px;
+    animation:zoom .5s ease;
+}
+
+.perfil-icono.oculto{
+    display:none;
+}
+
+.boton-foto{
+    display:block;
+}
+
+/* ================================
+   MENU
+================================ */
+
+.menu{
+    position:fixed;
+    bottom:14px;
+    left:50%;
+    transform:translateX(-50%);
+    width:calc(100% - 24px);
+    max-width:540px;
+    background:rgba(255,255,255,.94);
+    backdrop-filter:blur(15px);
+    border:1px solid var(--borde);
+    border-radius:22px;
+    display:flex;
+    justify-content:space-around;
+    padding:9px 3px;
+    box-shadow:0 12px 35px rgba(0,0,0,.15);
+    z-index:100;
+    animation:menuEntrada .6s ease;
+}
+
+.oscuro .menu{
+    background:rgba(21,30,45,.94);
+}
+
+.menu button{
+    border:none;
+    background:none;
+    color:#8a94a6;
+    cursor:pointer;
+    font-size:9px;
+    padding:5px;
+    border-radius:12px;
+    transition:.25s;
+}
+
+.menu button span{
+    display:block;
+    font-size:19px;
+    margin-bottom:3px;
+    transition:.25s;
+}
+
+.menu button:hover span{
+    transform:translateY(-3px) scale(1.1);
+}
+
+.menu button.activo{
+    color:var(--azul);
+    background:rgba(37,99,235,.08);
+}
+
+/* ================================
+   LOGIN
+================================ */
+
+#pantallaCuenta{
+    position:fixed;
+    inset:0;
+    background:#eef4ff;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    z-index:9999;
+    overflow-y:auto;
+}
+
+.oscuro #pantallaCuenta{
+    background:#0b1220;
+}
+
+#pantallaCuenta.mostrar{
+    display:flex;
+    animation:aparecer .4s ease;
+}
+
+.cuenta-box{
+    width:100%;
+    max-width:400px;
+    background:var(--card);
+    padding:30px;
+    border-radius:28px;
+    border:1px solid var(--borde);
+    box-shadow:0 20px 50px rgba(20,30,50,.15);
+    animation:zoom .5s ease;
+}
+
+.cuenta-logo{
+    width:70px;
+    height:70px;
+    margin:0 auto 15px;
+    border-radius:22px;
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:34px;
+    animation:pulso 2s infinite;
+}
+
+.cuenta-box h1{
+    text-align:center;
+    margin-bottom:7px;
+}
+
+.cuenta-subtitulo{
+    text-align:center;
+    color:var(--secundario);
+    margin-bottom:25px;
+}
+
+.cuenta-form{
+    display:none;
+}
+
+.cuenta-form.activo{
+    display:block;
+    animation:aparecer .35s ease;
+}
+
+.cuenta-tabs{
+    display:flex;
+    gap:7px;
+    margin-bottom:20px;
+    background:#f1f3f7;
+    padding:4px;
+    border-radius:13px;
+}
+
+.oscuro .cuenta-tabs{
+    background:#202b3d;
+}
+
+.cuenta-tabs button{
+    flex:1;
+    border:none;
+    padding:11px;
+    border-radius:10px;
+    cursor:pointer;
+    background:transparent;
+    color:var(--secundario);
+    font-weight:bold;
+    transition:.25s;
+}
+
+.cuenta-tabs button.activo{
+    background:var(--card);
+    color:var(--texto);
+}
+
+.password-box{
+    position:relative;
+}
+
+.password-box input{
+    padding-right:50px;
+}
+
+.password-box button{
+    position:absolute;
+    right:7px;
+    top:0;
+    width:45px;
+    height:48px;
+    border:none;
+    background:transparent;
+    cursor:pointer;
+    font-size:19px;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media(max-width:420px){
+
+    .app{
+        padding:15px 12px 25px;
+    }
+
+    .usuario-nombre{
+        display:none;
+    }
+
+    .filtros-fila{
+        grid-template-columns:1fr;
+    }
+
+    .mov-info strong{
+        max-width:150px;
+    }
+
+    .menu button{
+        min-width:45px;
+    }
+
+    .menu button span{
+        font-size:17px;
+    }
+}
+
+/* Respeta usuarios que prefieren menos movimiento */
+@media(prefers-reduced-motion:reduce){
+
+    *,
+    *::before,
+    *::after{
+        animation-duration:.01ms!important;
+        animation-iteration-count:1!important;
+        transition-duration:.01ms!important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================================
+     LOGIN
+================================ -->
+
+<div id="pantallaCuenta">
+
+    <div class="cuenta-box">
+
+        <div class="cuenta-logo">💰</div>
+
+        <h1>FinControl</h1>
+
+        <p class="cuenta-subtitulo">
+            Tu dinero bajo control
+        </p>
+
+        <div class="cuenta-tabs">
+
+            <button
+                id="tabIngresar"
+                class="activo"
+                onclick="mostrarFormularioCuenta('ingresar')"
+            >
+                Iniciar sesión
+            </button>
+
+            <button
+                id="tabCrear"
+                onclick="mostrarFormularioCuenta('crear')"
+            >
+                Crear cuenta
+            </button>
+
+        </div>
+
+        <div id="formIngresar" class="cuenta-form activo">
+
+            <input
+                id="loginCorreo"
+                type="email"
+                placeholder="Correo electrónico"
+            >
+
+            <div class="password-box">
+
+                <input
+                    id="loginPassword"
+                    type="password"
+                    placeholder="Contraseña"
+                >
+
+                <button
+                    type="button"
+                    onclick="mostrarPassword('loginPassword',this)"
+                >
+                    👁️
+                </button>
+
+            </div>
+
+            <button
+                class="btn btn-azul"
+                onclick="iniciarSesion()"
+            >
+                🔑 Iniciar sesión
+            </button>
+
+            <p id="mensajeLogin" class="mensaje"></p>
+
+        </div>
+
+        <div id="formCrear" class="cuenta-form">
+
+            <input
+                id="crearNombre"
+                type="text"
+                placeholder="Tu nombre"
+            >
+
+            <input
+                id="crearCorreo"
+                type="email"
+                placeholder="Correo electrónico"
+            >
+
+            <div class="password-box">
+
+                <input
+                    id="crearPassword"
+                    type="password"
+                    placeholder="Contraseña"
+                >
+
+                <button
+                    type="button"
+                    onclick="mostrarPassword('crearPassword',this)"
+                >
+                    👁️
+                </button>
+
+            </div>
+
+            <div class="password-box">
+
+                <input
+                    id="crearPassword2"
+                    type="password"
+                    placeholder="Repetir contraseña"
+                >
+
+                <button
+                    type="button"
+                    onclick="mostrarPassword('crearPassword2',this)"
+                >
+                    👁️
+                </button>
+
+            </div>
+
+            <button
+                class="btn btn-azul"
+                onclick="crearCuenta()"
+            >
+                👤 Crear cuenta
+            </button>
+
+            <p id="mensajeCrear" class="mensaje"></p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================================
+     APP
+================================ -->
+
+<div class="app">
+
+    <div class="header">
+
+        <div class="logo-area">
+
+            <div class="logo-icon">
+                💰
+            </div>
+
+            <div class="logo">
+                FinControl
+                <span>Finanzas inteligentes</span>
+            </div>
+
+        </div>
+
+        <div class="usuario-header">
+
+            <img
+                id="fotoHeader"
+                class="usuario-foto-header"
+                src=""
+                alt="Foto"
+            >
+
+            <div
+                id="iconoHeader"
+                class="usuario-icono-header"
+            >
+                👨
+            </div>
+
+            <span
+                id="usuarioNombreHeader"
+                class="usuario-nombre"
+            ></span>
+
+            <button
+                class="btn-tema"
+                id="btnTema"
+                onclick="modoOscuro()"
+            >
+                🌙
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- ================================
+         INICIO
+    ================================= -->
+
+    <section id="inicio" class="pantalla activa">
+
+        <div class="card-saldo">
+
+            <div class="saldo-usuario">
+
+                <div
+                    class="avatar-saldo"
+                    id="avatarSaldo"
+                >
+                    👨
+                </div>
+
+                <div class="saldo-usuario-info">
+
+                    <strong id="nombreSaldo">
+                        Usuario
+                    </strong>
+
+                    <span>
+                        Tu cuenta FinControl
+                    </span>
+
+                </div>
+
+            </div>
+
+            <small>SALDO DISPONIBLE</small>
+
+            <h1 id="saldo">$0</h1>
+
+            <div class="saldo-info">
+
+                <div>
+                    <small>🟢 Ingresos</small>
+                    <strong id="inicioIngresos">$0</strong>
+                </div>
+
+                <div>
+                    <small>🔴 Gastos</small>
+                    <strong id="inicioGastos">$0</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="tarjeta-financiera">
+
+            <div class="tarjeta-top">
+
+                <div class="tarjeta-chip"></div>
+
+                <div class="tarjeta-contactless">
+                    ))))
+                </div>
+
+            </div>
+
+            <div class="tarjeta-numero">
+                •••• •••• •••• 2026
+            </div>
+
+            <div class="tarjeta-bottom">
+
+                <div>
+                    <small>TITULAR</small>
+                    <strong id="titularTarjeta">
+                        USUARIO
+                    </strong>
+                </div>
+
+                <div>
+                    <small>FINCONTROL</small>
+                    <strong>PREMIUM</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="resumen">
+
+            <div class="card">
+
+                <small>🟢 Ingresos</small>
+
+                <h2
+                    class="verde"
+                    id="totalIngresos"
+                >
+                    $0
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <small>🔴 Gastos</small>
+
+                <h2
+                    class="rojo"
+                    id="totalGastos"
+                >
+                    $0
+                </h2>
+
+            </div>
+
+        </div>
+
+        <h2 class="titulo">
+            Presupuesto mensual
+        </h2>
+
+        <div class="presupuesto">
+
+            <div class="presupuesto-top">
+
+                <strong>
+                    Control de gastos
+                </strong>
+
+                <strong id="porcentaje">
+                    0%
+                </strong>
+
+            </div>
+
+            <div class="barra">
+                <div id="barra"></div>
+            </div>
+
+            <p
+                class="presupuesto-texto"
+                id="estadoPresupuesto"
+            >
+                Configura tu presupuesto mensual.
+            </p>
+
+        </div>
+
+        <div class="grafica">
+
+            <h3>
+                📈 Movimiento del saldo
+            </h3>
+
+            <canvas id="grafica"></canvas>
+
+        </div>
+
+        <h2 class="titulo">
+            Últimos movimientos
+        </h2>
+
+        <div id="ultimosMovimientos"></div>
+
+        <h2 class="titulo">
+            🎯 Mis metas
+        </h2>
+
+        <div id="resumenMetas"></div>
+
+    </section>
+
+    <!-- ================================
+         MOVIMIENTOS
+    ================================= -->
+
+    <section id="movimientos" class="pantalla">
+
+        <h1>Movimientos</h1>
+
+        <p class="descripcion">
+            Registra tus ingresos y gastos.
+        </p>
+
+        <div class="formulario">
+
+            <input
+                id="descripcion"
+                type="text"
+                placeholder="Ej: Salario, comida..."
+            >
+
+            <input
+                id="cantidad"
+                type="number"
+                placeholder="Cantidad"
+            >
+
+            <select id="categoria">
+
+                <option>🍔 Comida</option>
+                <option>🚌 Transporte</option>
+                <option>🏠 Casa</option>
+                <option>🎮 Entretenimiento</option>
+                <option>🛒 Compras</option>
+                <option>📚 Educación</option>
+                <option>💳 Otros</option>
+
+            </select>
+
+            <button
+                class="btn btn-ingreso"
+                onclick="ingreso()"
+            >
+                + Agregar ingreso
+            </button>
+
+            <button
+                class="btn btn-gasto"
+                onclick="gasto()"
+            >
+                − Agregar gasto
+            </button>
+
+            <div
+                id="mensaje"
+                class="mensaje"
+            ></div>
+
+        </div>
+
+        <h2 class="titulo">
+            🔎 Buscar movimientos
+        </h2>
+
+        <div class="filtros-movimientos">
+
+            <div class="filtros-titulo">
+                Encuentra rápidamente un movimiento
+            </div>
+
+            <div class="filtro-busqueda">
+
+                <span>🔎</span>
+
+                <input
+                    id="buscarMovimiento"
+                    type="text"
+                    placeholder="Buscar por nombre..."
+                    oninput="aplicarFiltros()"
+                >
+
+            </div>
+
+            <div class="filtros-fila">
+
+                <select
+                    id="filtroTipo"
+                    onchange="aplicarFiltros()"
+                >
+
+                    <option value="Todos">
+                        Todos los movimientos
+                    </option>
+
+                    <option value="Ingreso">
+                        🟢 Solo ingresos
+                    </option>
+
+                    <option value="Gasto">
+                        🔴 Solo gastos
+                    </option>
+
+                </select>
+
+                <select
+                    id="filtroCategoria"
+                    onchange="aplicarFiltros()"
+                >
+
+                    <option value="Todas">
+                        Todas las categorías
+                    </option>
+
+                    <option value="🍔 Comida">🍔 Comida</option>
+                    <option value="🚌 Transporte">🚌 Transporte</option>
+                    <option value="🏠 Casa">🏠 Casa</option>
+                    <option value="🎮 Entretenimiento">🎮 Entretenimiento</option>
+                    <option value="🛒 Compras">🛒 Compras</option>
+                    <option value="📚 Educación">📚 Educación</option>
+                    <option value="💳 Otros">💳 Otros</option>
+
+                </select>
+
+            </div>
+
+            <button
+                class="btn btn-limpiar"
+                onclick="limpiarFiltros()"
+            >
+                🔄 Mostrar todos
+            </button>
+
+            <div
+                id="resultadosFiltro"
+                class="resultados-filtro"
+            ></div>
+
+        </div>
+
+        <h2 class="titulo">
+            Historial
+        </h2>
+
+        <div id="historial"></div>
+
+    </section>
+
+    <!-- ================================
+         ESTADISTICAS
+    ================================= -->
+
+    <section id="estadisticas" class="pantalla">
+
+        <h1>Estadísticas</h1>
+
+        <p class="descripcion">
+            Conoce cómo estás manejando tu dinero.
+        </p>
+
+        <div class="resumen">
+
+            <div class="card">
+
+                <small>Total ingresos</small>
+
+                <h2
+                    class="verde"
+                    id="statIngresos"
+                >
+                    $0
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <small>Total gastos</small>
+
+                <h2
+                    class="rojo"
+                    id="statGastos"
+                >
+                    $0
+                </h2>
+
+            </div>
+
+        </div>
+
+        <h2 class="titulo">
+            Gastos por categoría
+        </h2>
+
+        <div id="categorias"></div>
+
+    </section>
+
+    <!-- ================================
+         PRESUPUESTO
+    ================================= -->
+
+    <section id="presupuesto" class="pantalla">
+
+        <h1>Presupuesto</h1>
+
+        <p class="descripcion">
+            Establece cuánto quieres gastar.
+        </p>
+
+        <div class="formulario">
+
+            <input
+                id="inputPresupuesto"
+                type="number"
+                placeholder="Ej: 500000"
+            >
+
+            <button
+                class="btn btn-azul"
+                onclick="guardarPresupuesto()"
+            >
+                Guardar presupuesto
+            </button>
+
+        </div>
+
+        <h2 class="titulo">
+            Estado actual
+        </h2>
+
+        <div class="resumen">
+
+            <div class="card">
+
+                <small>Límite</small>
+
+                <h2 id="limite">
+                    $0
+                </h2>
+
+            </div>
+
+            <div class="card">
+
+                <small>Gastado</small>
+
+                <h2
+                    class="rojo"
+                    id="gastado"
+                >
+                    $0
+                </h2>
+
+            </div>
+
+        </div>
+
+        <div class="presupuesto">
+
+            <strong>Progreso</strong>
+
+            <div
+                class="barra"
+                style="margin-top:15px"
+            >
+                <div id="barra2"></div>
+            </div>
+
+            <p
+                class="presupuesto-texto"
+                id="mensajePresupuesto"
+            ></p>
+
+        </div>
+
+    </section>
+
+    <!-- ================================
+         METAS
+    ================================= -->
+
+    <section id="metas" class="pantalla">
+
+        <h1>Metas de ahorro</h1>
+
+        <p class="descripcion">
+            Convierte tus objetivos en realidad.
+        </p>
+
+        <div class="formulario">
+
+            <input
+                id="nombreMeta"
+                type="text"
+                placeholder="Ej: Comprar un celular"
+            >
+
+            <input
+                id="objetivoMeta"
+                type="number"
+                placeholder="¿Cuánto quieres ahorrar?"
+            >
+
+            <input
+                id="ahorradoMeta"
+                type="number"
+                placeholder="¿Cuánto tienes ahorrado?"
+            >
+
+            <button
+                class="btn btn-azul"
+                onclick="crearMeta()"
+            >
+                + Crear meta
+            </button>
+
+        </div>
+
+        <h2 class="titulo">
+            Mis metas
+        </h2>
+
+        <div id="listaMetas"></div>
+
+    </section>
+
+    <!-- ================================
+         PERFIL
+    ================================= -->
+
+    <section id="ajustes" class="pantalla">
+
+        <h1>Mi perfil</h1>
+
+        <p class="descripcion">
+            Personaliza tu perfil de FinControl.
+        </p>
+
+        <div class="perfil">
+
+            <div class="perfil-foto-contenedor">
+
+                <img
+                    id="fotoPerfil"
+                    class="foto-perfil"
+                    src=""
+                    alt="Foto de perfil"
+                >
+
+                <div
+                    id="perfilAvatar"
+                    class="perfil-icono"
+                >
+                    👨
+                </div>
+
+            </div>
+
+            <label
+                for="inputFotoPerfil"
+                class="btn btn-azul boton-foto"
+            >
+                📸 Subir foto de perfil
+            </label>
+
+            <input
+                id="inputFotoPerfil"
+                type="file"
+                accept="image/*"
+                style="display:none"
+                onchange="cambiarFotoPerfil(event)"
+            >
+
+            <button
+                class="btn btn-rojo"
+                onclick="borrarFotoPerfil()"
+            >
+                🗑️ Borrar foto de perfil
+            </button>
+
+            <h2
+                id="perfilNombre"
+                style="text-align:center"
+            >
+                Usuario
+            </h2>
+
+            <p
+                id="perfilCorreo"
+                style="
+                    color:var(--secundario);
+                    margin-top:5px;
+                    text-align:center;
+                "
+            >
+                correo
+            </p>
+
+            <br>
+
+            <input
+                id="nuevoNombre"
+                type="text"
+                placeholder="Escribe tu nuevo nombre"
+            >
+
+            <button
+                class="btn btn-azul"
+                onclick="guardarPerfil()"
+            >
+                💾 Guardar cambios
+            </button>
+
+            <p
+                id="mensajePerfil"
+                class="mensaje"
+            ></p>
+
+        </div>
+
+        <div class="card">
+
+            <h3>🌙 Apariencia</h3>
+
+            <p
+                style="
+                    margin-top:8px;
+                    color:var(--secundario)
+                "
+            >
+                Cambia entre modo claro y oscuro
+                usando el botón superior.
+            </p>
+
+        </div>
+
+        <br>
+
+        <button
+            class="btn btn-rojo"
+            onclick="cerrarSesion()"
+        >
+            Cerrar sesión
+        </button>
+
+    </section>
+
+</div>
+
+<!-- ================================
+     MENU
+================================ -->
+
+<nav class="menu">
+
+    <button
+        class="activo"
+        onclick="ir('inicio',this)"
+    >
+        <span>🏠</span>
+        Inicio
+    </button>
+
+    <button
+        onclick="ir('movimientos',this)"
+    >
+        <span>➕</span>
+        Movimientos
+    </button>
+
+    <button
+        onclick="ir('estadisticas',this)"
+    >
+        <span>📊</span>
+        Estadísticas
+    </button>
+
+    <button
+        onclick="ir('presupuesto',this)"
+    >
+        <span>💰</span>
+        Presupuesto
+    </button>
+
+    <button
+        onclick="ir('metas',this)"
+    >
+        <span>🎯</span>
+        Metas
+    </button>
+
+    <button
+        onclick="ir('ajustes',this)"
+    >
+        <span>⚙️</span>
+        Perfil
+    </button>
+
+</nav>
+
+<script>
+
+/* =====================================================
+   CUENTAS
+===================================================== */
+
+let cuentas =
+JSON.parse(
+    localStorage.getItem("fincontrol_cuentas")
+) || [];
+
+let usuarioActual =
+localStorage.getItem("fincontrol_usuario_actual");
+
+let movimientos = [];
+let presupuesto = 0;
+let metas = [];
+
+
+/* =====================================================
+   PASSWORD
+===================================================== */
+
+function mostrarPassword(id,boton){
+
+    const input =
+    document.getElementById(id);
+
+    if(input.type === "password"){
+
+        input.type = "text";
+        boton.textContent = "🙈";
+
+    }else{
+
+        input.type = "password";
+        boton.textContent = "👁️";
+
+    }
+}
+
+
+/* =====================================================
+   FORMULARIOS
+===================================================== */
+
+function mostrarFormularioCuenta(tipo){
+
+    document
+    .getElementById("formIngresar")
+    .classList.remove("activo");
+
+    document
+    .getElementById("formCrear")
+    .classList.remove("activo");
+
+    document
+    .getElementById("tabIngresar")
+    .classList.remove("activo");
+
+    document
+    .getElementById("tabCrear")
+    .classList.remove("activo");
+
+    if(tipo === "ingresar"){
+
+        document
+        .getElementById("formIngresar")
+        .classList.add("activo");
+
+        document
+        .getElementById("tabIngresar")
+        .classList.add("activo");
+
+    }else{
+
+        document
+        .getElementById("formCrear")
+        .classList.add("activo");
+
+        document
+        .getElementById("tabCrear")
+        .classList.add("activo");
+
+    }
+}
+
+
+/* =====================================================
+   CREAR CUENTA
+===================================================== */
+
+function crearCuenta(){
+
+    let nombre =
+    document
+    .getElementById("crearNombre")
+    .value.trim();
+
+    let correo =
+    document
+    .getElementById("crearCorreo")
+    .value
+    .trim()
+    .toLowerCase();
+
+    let password =
+    document
+    .getElementById("crearPassword")
+    .value;
+
+    let password2 =
+    document
+    .getElementById("crearPassword2")
+    .value;
+
+    let mensaje =
+    document.getElementById("mensajeCrear");
+
+    if(
+        nombre === "" ||
+        correo === "" ||
+        password === "" ||
+        password2 === ""
+    ){
+
+        mensaje.style.color = "#dc2626";
+        mensaje.textContent =
+        "Completa todos los campos.";
+
+        return;
+    }
+
+    if(!correo.includes("@")){
+
+        mensaje.style.color = "#dc2626";
+        mensaje.textContent =
+        "Escribe un correo válido.";
+
+        return;
+    }
+
+    if(password.length < 4){
+
+        mensaje.style.color = "#dc2626";
+        mensaje.textContent =
+        "La contraseña debe tener mínimo 4 caracteres.";
+
+        return;
+    }
+
+    if(password !== password2){
+
+        mensaje.style.color = "#dc2626";
+        mensaje.textContent =
+        "Las contraseñas no coinciden.";
+
+        return;
+    }
+
+    let existe =
+    cuentas.some(function(cuenta){
+
+        return cuenta.correo === correo;
+
+    });
+
+    if(existe){
+
+        mensaje.style.color = "#dc2626";
+        mensaje.textContent =
+        "Ese correo ya está registrado.";
+
+        return;
+    }
+
+    let nuevaCuenta = {
+
+        id: Date.now(),
+        nombre: nombre,
+        correo: correo,
+        password: password,
+        avatar: "👨",
+        fotoPerfil: ""
+
+    };
+
+    cuentas.push(nuevaCuenta);
+
+    localStorage.setItem(
+        "fincontrol_cuentas",
+        JSON.stringify(cuentas)
+    );
+
+    mensaje.style.color = "#16a34a";
+
+    mensaje.textContent =
+    "Cuenta creada correctamente.";
+
+    document.getElementById("crearNombre").value = "";
+    document.getElementById("crearCorreo").value = "";
+    document.getElementById("crearPassword").value = "";
+    document.getElementById("crearPassword2").value = "";
+
+    setTimeout(function(){
+
+        mostrarFormularioCuenta("ingresar");
+
+    },1000);
+}
+
+
+/* =====================================================
+   LOGIN
+===================================================== */
+
+function iniciarSesion(){
+
+    let correo =
+    document
+    .getElementById("loginCorreo")
+    .value
+    .trim()
+    .toLowerCase();
+
+    let password =
+    document
+    .getElementById("loginPassword")
+    .value;
+
+    let mensaje =
+    document.getElementById("mensajeLogin");
+
+    let cuenta =
+    cuentas.find(function(c){
+
+        return(
+            c.correo === correo &&
+            c.password === password
+        );
+
+    });
+
+    if(!cuenta){
+
+        mensaje.style.color = "#dc2626";
+
+        mensaje.textContent =
+        "Correo o contraseña incorrectos.";
+
+        return;
+    }
+
+    usuarioActual =
+    String(cuenta.id);
+
+    localStorage.setItem(
+        "fincontrol_usuario_actual",
+        usuarioActual
+    );
+
+    mensaje.style.color = "#16a34a";
+
+    mensaje.textContent =
+    "Bienvenido a FinControl.";
+
+    setTimeout(function(){
+
+        document
+        .getElementById("pantallaCuenta")
+        .classList
+        .remove("mostrar");
+
+        cargarDatosUsuario();
+
+    },500);
+}
+
+
+/* =====================================================
+   CERRAR SESION
+===================================================== */
+
+function cerrarSesion(){
+
+    localStorage.removeItem(
+        "fincontrol_usuario_actual"
+    );
+
+    usuarioActual = null;
+
+    document
+    .getElementById("pantallaCuenta")
+    .classList
+    .add("mostrar");
+
+    mostrarFormularioCuenta("ingresar");
+}
+
+
+/* =====================================================
+   CLAVE
+===================================================== */
+
+function clave(nombre){
+
+    return(
+        "fincontrol_" +
+        nombre +
+        "_" +
+        usuarioActual
+    );
+}
+
+
+/* =====================================================
+   CARGAR DATOS
+===================================================== */
+
+function cargarDatosUsuario(){
+
+    if(!usuarioActual){
+        return;
+    }
+
+    movimientos =
+    JSON.parse(
+        localStorage.getItem(
+            clave("movimientos")
+        )
+    ) || [];
+
+    presupuesto =
+    Number(
+        localStorage.getItem(
+            clave("presupuesto")
+        )
+    ) || 0;
+
+    metas =
+    JSON.parse(
+        localStorage.getItem(
+            clave("metas")
+        )
+    ) || [];
+
+    let cuenta =
+    cuentas.find(function(c){
+
+        return(
+            String(c.id) ===
+            String(usuarioActual)
+        );
+
+    });
+
+    if(cuenta){
+
+        document
+        .getElementById("usuarioNombreHeader")
+        .textContent =
+        cuenta.nombre;
+
+        document
+        .getElementById("nombreSaldo")
+        .textContent =
+        cuenta.nombre;
+
+        document
+        .getElementById("perfilNombre")
+        .textContent =
+        cuenta.nombre;
+
+        document
+        .getElementById("perfilCorreo")
+        .textContent =
+        cuenta.correo;
+
+        document
+        .getElementById("titularTarjeta")
+        .textContent =
+        cuenta.nombre.toUpperCase();
+
+        document
+        .getElementById("nuevoNombre")
+        .value =
+        cuenta.nombre;
+
+        mostrarFotoPerfil(
+            cuenta.fotoPerfil || ""
+        );
+    }
+
+    actualizar();
+}
+
+
+/* =====================================================
+   GUARDAR DATOS
+===================================================== */
+
+function guardar(){
+
+    if(!usuarioActual){
+        return;
+    }
+
+    localStorage.setItem(
+        clave("movimientos"),
+        JSON.stringify(movimientos)
+    );
+
+    localStorage.setItem(
+        clave("presupuesto"),
+        presupuesto
+    );
+
+    localStorage.setItem(
+        clave("metas"),
+        JSON.stringify(metas)
+    );
+}
+
+
+/* =====================================================
+   NAVEGACION
+===================================================== */
+
+function ir(pagina,boton){
+
+    document
+    .querySelectorAll(".pantalla")
+    .forEach(function(p){
+
+        p.classList.remove("activa");
+
+    });
+
+    const pantalla =
+    document.getElementById(pagina);
+
+    pantalla.classList.add("activa");
+
+    document
+    .querySelectorAll(".menu button")
+    .forEach(function(b){
+
+        b.classList.remove("activo");
+
+    });
+
+    boton.classList.add("activo");
+
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+
+    actualizar();
+}
+
+
+/* =====================================================
+   TOTALES
+===================================================== */
+
+function totales(){
+
+    let ingresos = 0;
+    let gastos = 0;
+
+    movimientos.forEach(function(m){
+
+        if(m.tipo === "Ingreso"){
+
+            ingresos += Number(m.cantidad);
+
+        }else{
+
+            gastos += Number(m.cantidad);
+
+        }
+
+    });
+
+    return{
+        ingresos: ingresos,
+        gastos: gastos
+    };
+}
+
+
+/* =====================================================
+   INGRESO
+===================================================== */
+
+function ingreso(){
+
+    let descripcion =
+    document
+    .getElementById("descripcion")
+    .value
+    .trim();
+
+    let cantidad =
+    Number(
+        document
+        .getElementById("cantidad")
+        .value
+    );
+
+    let categoria =
+    document.getElementById("categoria").value;
+
+    if(
+        descripcion === "" ||
+        cantidad <= 0
+    ){
+
+        mostrarMensaje(
+            "Completa los datos."
+        );
+
+        return;
+    }
+
+    movimientos.push({
+
+        tipo:"Ingreso",
+        descripcion:descripcion,
+        cantidad:cantidad,
+        categoria:categoria
+
+    });
+
+    guardar();
+    limpiar();
+    actualizar();
+
+    mostrarMensaje(
+        "Ingreso agregado correctamente."
+    );
+}
+
+
+/* =====================================================
+   GASTO
+===================================================== */
+
+function gasto(){
+
+    let descripcion =
+    document
+    .getElementById("descripcion")
+    .value
+    .trim();
+
+    let cantidad =
+    Number(
+        document
+        .getElementById("cantidad")
+        .value
+    );
+
+    let categoria =
+    document.getElementById("categoria").value;
+
+    let t = totales();
+
+    if(
+        descripcion === "" ||
+        cantidad <= 0
+    ){
+
+        mostrarMensaje(
+            "Completa los datos."
+        );
+
+        return;
+    }
+
+    if(
+        cantidad >
+        t.ingresos - t.gastos
+    ){
+
+        mostrarMensaje(
+            "No tienes suficiente saldo."
+        );
+
+        return;
+    }
+
+    movimientos.push({
+
+        tipo:"Gasto",
+        descripcion:descripcion,
+        cantidad:cantidad,
+        categoria:categoria
+
+    });
+
+    guardar();
+    limpiar();
+    actualizar();
+
+    mostrarMensaje(
+        "Gasto agregado correctamente."
+    );
+}
+
+
+/* =====================================================
+   LIMPIAR
+===================================================== */
+
+function limpiar(){
+
+    document
+    .getElementById("descripcion")
+    .value = "";
+
+    document
+    .getElementById("cantidad")
+    .value = "";
+}
+
+
+/* =====================================================
+   PRESUPUESTO
+===================================================== */
+
+function guardarPresupuesto(){
+
+    let valor =
+    Number(
+        document
+        .getElementById("inputPresupuesto")
+        .value
+    );
+
+    if(valor <= 0){
+
+        document
+        .getElementById("mensajePresupuesto")
+        .textContent =
+        "Escribe un valor válido.";
+
+        return;
+    }
+
+    presupuesto = valor;
+
+    guardar();
+    actualizar();
+
+    document
+    .getElementById("mensajePresupuesto")
+    .textContent =
+    "Presupuesto guardado correctamente.";
+}
+
+
+/* =====================================================
+   ACTUALIZAR
+===================================================== */
+
+function actualizar(){
+
+    let t = totales();
+
+    let saldo =
+    t.ingresos - t.gastos;
+
+    document
+    .getElementById("saldo")
+    .textContent =
+    "$" + saldo.toLocaleString("es-CO");
+
+    document
+    .getElementById("totalIngresos")
+    .textContent =
+    "$" + t.ingresos.toLocaleString("es-CO");
+
+    document
+    .getElementById("inicioIngresos")
+    .textContent =
+    "$" + t.ingresos.toLocaleString("es-CO");
+
+    document
+    .getElementById("totalGastos")
+    .textContent =
+    "$" + t.gastos.toLocaleString("es-CO");
+
+    document
+    .getElementById("inicioGastos")
+    .textContent =
+    "$" + t.gastos.toLocaleString("es-CO");
+
+    document
+    .getElementById("statIngresos")
+    .textContent =
+    "$" + t.ingresos.toLocaleString("es-CO");
+
+    document
+    .getElementById("statGastos")
+    .textContent =
+    "$" + t.gastos.toLocaleString("es-CO");
+
+    document
+    .getElementById("limite")
+    .textContent =
+    "$" + presupuesto.toLocaleString("es-CO");
+
+    document
+    .getElementById("gastado")
+    .textContent =
+    "$" + t.gastos.toLocaleString("es-CO");
+
+    let porcentaje = 0;
+
+    if(presupuesto > 0){
+
+        porcentaje =
+        (t.gastos / presupuesto) * 100;
+
+    }
+
+    document
+    .getElementById("porcentaje")
+    .textContent =
+    Math.round(porcentaje) + "%";
+
+    document
+    .getElementById("barra")
+    .style.width =
+    Math.min(porcentaje,100) + "%";
+
+    document
+    .getElementById("barra2")
+    .style.width =
+    Math.min(porcentaje,100) + "%";
+
+    if(presupuesto > 0){
+
+        document
+        .getElementById("estadoPresupuesto")
+        .textContent =
+        "$" + t.gastos.toLocaleString("es-CO") +
+        " de $" +
+        presupuesto.toLocaleString("es-CO");
+
+    }else{
+
+        document
+        .getElementById("estadoPresupuesto")
+        .textContent =
+        "Configura tu presupuesto mensual.";
+
+    }
+
+    mostrarHistorial();
+    mostrarCategorias();
+    mostrarMetas();
+    mostrarResumenMetas();
+    mostrarUltimosMovimientos();
+    dibujarGrafica();
+}
+
+
+/* =====================================================
+   HISTORIAL
+===================================================== */
+
+function mostrarHistorial(){
+
+    let contenedor =
+    document.getElementById("historial");
+
+    contenedor.innerHTML = "";
+
+    if(movimientos.length === 0){
+
+        contenedor.innerHTML = `
+            <div class="vacio">
+                📋 No tienes movimientos todavía.
+            </div>
+        `;
+
+        actualizarTextoFiltro(0);
+
+        return;
+    }
+
+    aplicarFiltros();
+}
+
+
+/* =====================================================
+   FILTROS
+===================================================== */
+
+function aplicarFiltros(){
+
+    let contenedor =
+    document.getElementById("historial");
+
+    if(!contenedor){
+        return;
+    }
+
+    let busqueda =
+    document
+    .getElementById("buscarMovimiento")
+    .value
+    .trim()
+    .toLowerCase();
+
+    let tipo =
+    document
+    .getElementById("filtroTipo")
+    .value;
+
+    let categoria =
+    document
+    .getElementById("filtroCategoria")
+    .value;
+
+    let resultados =
+    movimientos
+    .map(function(m,index){
+
+        return{
+            movimiento:m,
+            index:index
+        };
+
+    })
+    .filter(function(item){
+
+        let m = item.movimiento;
+
+        let coincideBusqueda =
+        m.descripcion
+        .toLowerCase()
+        .includes(busqueda);
+
+        let coincideTipo =
+        tipo === "Todos" ||
+        m.tipo === tipo;
+
+        let coincideCategoria =
+        categoria === "Todas" ||
+        m.categoria === categoria;
+
+        return(
+            coincideBusqueda &&
+            coincideTipo &&
+            coincideCategoria
+        );
+
+    });
+
+    contenedor.innerHTML = "";
+
+    if(resultados.length === 0){
+
+        contenedor.innerHTML = `
+            <div class="vacio">
+                🔎 No encontramos movimientos.
+                <br><br>
+                Prueba con otra búsqueda.
+            </div>
+        `;
+
+        actualizarTextoFiltro(0);
+
+        return;
+    }
+
+    resultados
+    .slice()
+    .reverse()
+    .forEach(function(item,index){
+
+        let m = item.movimiento;
+        let realIndex = item.index;
+
+        let div =
+        document.createElement("div");
+
+        div.className = "movimiento";
+
+        div.style.animationDelay =
+        (index * .05) + "s";
+
+        let esIngreso =
+        m.tipo === "Ingreso";
+
+        div.innerHTML = `
+
+            <div class="mov-info">
+
+                <div class="mov-icon ${
+                    esIngreso
+                    ?"icon-ingreso"
+                    :"icon-gasto"
+                }">
+
+                    ${esIngreso?"💰":"💸"}
+
+                </div>
+
+                <div>
+
+                    <strong>
+                        ${escaparHTML(m.descripcion)}
+                    </strong>
+
+                    <small>
+                        ${escaparHTML(
+                            m.categoria || "Otros"
+                        )}
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div>
+
+                <strong class="${
+                    esIngreso
+                    ?"verde"
+                    :"rojo"
+                }">
+
+                    ${esIngreso?"+":"-"}
+
+                    $${Number(
+                        m.cantidad
+                    ).toLocaleString("es-CO")}
+
+                </strong>
+
+                <br>
+
+                <button
+                    class="eliminar"
+                    onclick="eliminar(${realIndex})"
+                >
+                    🗑️
+                </button>
+
+            </div>
+        `;
+
+        contenedor.appendChild(div);
+
+    });
+
+    actualizarTextoFiltro(
+        resultados.length
+    );
+}
+
+
+/* =====================================================
+   ESCAPAR HTML
+===================================================== */
+
+function escaparHTML(texto){
+
+    return String(texto)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+}
+
+
+/* =====================================================
+   RESULTADOS FILTRO
+===================================================== */
+
+function actualizarTextoFiltro(cantidad){
+
+    let elemento =
+    document.getElementById(
+        "resultadosFiltro"
+    );
+
+    if(!elemento){
+        return;
+    }
+
+    let busqueda =
+    document
+    .getElementById("buscarMovimiento")
+    .value
+    .trim();
+
+    let tipo =
+    document.getElementById("filtroTipo").value;
+
+    let categoria =
+    document
+    .getElementById("filtroCategoria")
+    .value;
+
+    if(
+        busqueda === "" &&
+        tipo === "Todos" &&
+        categoria === "Todas"
+    ){
+
+        elemento.textContent =
+        "Mostrando " +
+        movimientos.length +
+        " movimiento" +
+        (movimientos.length === 1 ? "" : "s");
+
+    }else{
+
+        elemento.textContent =
+        "🔎 " +
+        cantidad +
+        " resultado" +
+        (cantidad === 1 ? "" : "s") +
+        " encontrado" +
+        (cantidad === 1 ? "" : "s");
+
+    }
+}
+
+
+/* =====================================================
+   LIMPIAR FILTROS
+===================================================== */
+
+function limpiarFiltros(){
+
+    document
+    .getElementById("buscarMovimiento")
+    .value = "";
+
+    document
+    .getElementById("filtroTipo")
+    .value = "Todos";
+
+    document
+    .getElementById("filtroCategoria")
+    .value = "Todas";
+
+    aplicarFiltros();
+}
+
+
+/* =====================================================
+   ULTIMOS MOVIMIENTOS
+===================================================== */
+
+function mostrarUltimosMovimientos(){
+
+    let contenedor =
+    document.getElementById(
+        "ultimosMovimientos"
+    );
+
+    contenedor.innerHTML = "";
+
+    if(movimientos.length === 0){
+
+        contenedor.innerHTML = `
+            <div class="vacio">
+                📋 Aún no tienes movimientos.
+            </div>
+        `;
+
+        return;
+    }
+
+    movimientos
+    .slice(-3)
+    .reverse()
+    .forEach(function(m,index){
+
+        let div =
+        document.createElement("div");
+
+        div.className = "movimiento";
+
+        div.style.animationDelay =
+        (index * .08) + "s";
+
+        let ingreso =
+        m.tipo === "Ingreso";
+
+        div.innerHTML = `
+
+            <div class="mov-info">
+
+                <div class="mov-icon ${
+                    ingreso
+                    ?"icon-ingreso"
+                    :"icon-gasto"
+                }">
+
+                    ${ingreso?"💰":"💸"}
+
+                </div>
+
+                <div>
+
+                    <strong>
+                        ${escaparHTML(m.descripcion)}
+                    </strong>
+
+                    <small>
+                        ${escaparHTML(
+                            m.categoria || "Otros"
+                        )}
+                    </small>
+
+                </div>
+
+            </div>
+
+            <strong class="${
+                ingreso
+                ?"verde"
+                :"rojo"
+            }">
+
+                ${ingreso?"+":"-"}
+
+                $${Number(
+                    m.cantidad
+                ).toLocaleString("es-CO")}
+
+            </strong>
+
+        `;
+
+        contenedor.appendChild(div);
+
+    });
+}
+
+
+/* =====================================================
+   ELIMINAR MOVIMIENTO
+===================================================== */
+
+function eliminar(index){
+
+    movimientos.splice(index,1);
+
+    guardar();
+    actualizar();
+}
+
+
+/* =====================================================
+   CATEGORIAS
+===================================================== */
+
+function mostrarCategorias(){
+
+    let contenedor =
+    document.getElementById("categorias");
+
+    contenedor.innerHTML = "";
+
+    let categorias = {};
+
+    movimientos.forEach(function(m){
+
+        if(m.tipo === "Gasto"){
+
+            let categoria =
+            m.categoria || "Otros";
+
+            if(!categorias[categoria]){
+                categorias[categoria] = 0;
+            }
+
+            categorias[categoria] +=
+            Number(m.cantidad);
+
+        }
+
+    });
+
+    let lista =
+    Object.keys(categorias);
+
+    if(lista.length === 0){
+
+        contenedor.innerHTML = `
+            <div class="vacio">
+                📊 Todavía no tienes gastos.
+            </div>
+        `;
+
+        return;
+    }
+
+    lista.forEach(function(categoria,index){
+
+        let div =
+        document.createElement("div");
+
+        div.className = "stat";
+
+        div.style.animationDelay =
+        (index * .06) + "s";
+
+        div.innerHTML = `
+
+            <strong>
+                ${escaparHTML(categoria)}
+            </strong>
+
+            <strong class="rojo">
+                $${categorias[categoria]
+                .toLocaleString("es-CO")}
+            </strong>
+
+        `;
+
+        contenedor.appendChild(div);
+
+    });
+}
+
+
+/* =====================================================
+   METAS
+===================================================== */
+
+function crearMeta(){
+
+    let nombre =
+    document
+    .getElementById("nombreMeta")
+    .value.trim();
+
+    let objetivo =
+    Number(
+        document
+        .getElementById("objetivoMeta")
+        .value
+    );
+
+    let ahorrado =
+    Number(
+        document
+        .getElementById("ahorradoMeta")
+        .value
+    );
+
+    if(
+        nombre === "" ||
+        objetivo <= 0 ||
+        ahorrado < 0
+    ){
+
+        alert(
+            "Completa correctamente la meta."
+        );
+
+        return;
+    }
+
+    ahorrado =
+    Math.min(
+        ahorrado,
+        objetivo
+    );
+
+    metas.push({
+
+        nombre:nombre,
+        objetivo:objetivo,
+        ahorrado:ahorrado
+
+    });
+
+    guardar();
+    actualizar();
+
+    document
+    .getElementById("nombreMeta")
+    .value = "";
+
+    document
+    .getElementById("objetivoMeta")
+    .value = "";
+
+    document
+    .getElementById("ahorradoMeta")
+    .value = "";
+}
+
+
+/* =====================================================
+   MOSTRAR METAS
+===================================================== */
+
+function mostrarMetas(){
+
+    let contenedor =
+    document.getElementById("listaMetas");
+
+    contenedor.innerHTML = "";
+
+    if(metas.length === 0){
+
+        contenedor.innerHTML = `
+            <div class="vacio">
+                🎯 Todavía no tienes metas.
+            </div>
+        `;
+
+        return;
+    }
+
+    metas.forEach(function(meta,index){
+
+        let porcentaje =
+        (meta.ahorrado / meta.objetivo) * 100;
+
+        porcentaje =
+        Math.min(porcentaje,100);
+
+        let div =
+        document.createElement("div");
+
+        div.className = "meta";
+
+        div.style.animationDelay =
+        (index * .08) + "s";
+
+        div.innerHTML = `
+
+            <div class="meta-header">
+
+                <h3>
+                    🎯 ${escaparHTML(meta.nombre)}
+                </h3>
+
+                <span class="meta-porcentaje">
+                    ${Math.round(porcentaje)}%
+                </span>
+
+            </div>
+
+            <div class="meta-info">
+
+                <span>
+                    Ahorrado:
+                    $${meta.ahorrado
+                    .toLocaleString("es-CO")}
+                </span>
+
+                <span>
+                    Meta:
+                    $${meta.objetivo
+                    .toLocaleString("es-CO")}
+                </span>
+
+            </div>
+
+            <div class="meta-barra">
+
+                <div
+                    style="width:${porcentaje}%"
+                ></div>
+
+            </div>
+
+            ${
+                porcentaje >= 100
+                ?
+                `
+                <p class="meta-completada">
+                    🎉 ¡Meta alcanzada!
+                </p>
+                `
+                :
+                ""
+            }
+
+            <button
+                class="eliminar-meta"
+                onclick="eliminarMeta(${index})"
+            >
+                🗑️ Eliminar
+            </button>
+
+        `;
+
+        contenedor.appendChild(div);
+
+    });
+}
+
+
+/* =====================================================
+   RESUMEN METAS
+===================================================== */
+
+function mostrarResumenMetas(){
+
+    let contenedor =
+    document.getElementById(
+        "resumenMetas"
+    );
+
+    contenedor.innerHTML = "";
+
+    if(metas.length === 0){
+
+        contenedor.innerHTML = `
+            <div class="vacio">
+                🎯 Crea una meta para verla aquí.
+            </div>
+        `;
+
+        return;
+    }
+
+    metas
+    .slice(0,2)
+    .forEach(function(meta,index){
+
+        let porcentaje =
+        Math.min(
+            (meta.ahorrado / meta.objetivo) * 100,
+            100
+        );
+
+        let div =
+        document.createElement("div");
+
+        div.className = "meta";
+
+        div.style.animationDelay =
+        (index * .08) + "s";
+
+        div.innerHTML = `
+
+            <div class="meta-header">
+
+                <strong>
+                    🎯 ${escaparHTML(meta.nombre)}
+                </strong>
+
+                <span class="meta-porcentaje">
+                    ${Math.round(porcentaje)}%
+                </span>
+
+            </div>
+
+            <div class="meta-barra">
+
+                <div
+                    style="width:${porcentaje}%"
+                ></div>
+
+            </div>
+
+        `;
+
+        contenedor.appendChild(div);
+
+    });
+}
+
+
+/* =====================================================
+   ELIMINAR META
+===================================================== */
+
+function eliminarMeta(index){
+
+    metas.splice(index,1);
+
+    guardar();
+    actualizar();
+}
+
+
+/* =====================================================
+   FOTO DE PERFIL
+===================================================== */
+
+function cambiarFotoPerfil(event){
+
+    const archivo =
+    event.target.files[0];
+
+    if(!archivo){
+        return;
+    }
+
+    if(!archivo.type.startsWith("image/")){
+
+        mostrarMensajePerfil(
+            "Selecciona una imagen válida.",
+            false
+        );
+
+        return;
+    }
+
+    const lector =
+    new FileReader();
+
+    lector.onload = function(e){
+
+        const foto =
+        e.target.result;
+
+        let cuenta =
+        cuentas.find(function(c){
+
+            return(
+                String(c.id) ===
+                String(usuarioActual)
+            );
+
+        });
+
+        if(!cuenta){
+            return;
+        }
+
+        cuenta.fotoPerfil =
+        foto;
+
+        localStorage.setItem(
+            "fincontrol_cuentas",
+            JSON.stringify(cuentas)
+        );
+
+        mostrarFotoPerfil(foto);
+
+        mostrarMensajePerfil(
+            "📸 Foto de perfil guardada.",
+            true
+        );
+    };
+
+    lector.readAsDataURL(archivo);
+}
+
+
+/* =====================================================
+   BORRAR FOTO
+===================================================== */
+
+function borrarFotoPerfil(){
+
+    let cuenta =
+    cuentas.find(function(c){
+
+        return(
+            String(c.id) ===
+            String(usuarioActual)
+        );
+
+    });
+
+    if(!cuenta){
+        return;
+    }
+
+    if(!cuenta.fotoPerfil){
+
+        mostrarMensajePerfil(
+            "No tienes una foto de perfil.",
+            false
+        );
+
+        return;
+    }
+
+    let confirmar =
+    confirm(
+        "¿Quieres borrar tu foto de perfil?"
+    );
+
+    if(!confirmar){
+        return;
+    }
+
+    cuenta.fotoPerfil = "";
+
+    localStorage.setItem(
+        "fincontrol_cuentas",
+        JSON.stringify(cuentas)
+    );
+
+    mostrarFotoPerfil("");
+
+    document
+    .getElementById("inputFotoPerfil")
+    .value = "";
+
+    mostrarMensajePerfil(
+        "🗑️ Foto de perfil eliminada.",
+        true
+    );
+}
+
+
+/* =====================================================
+   MOSTRAR FOTO
+===================================================== */
+
+function mostrarFotoPerfil(foto){
+
+    const imagen =
+    document.getElementById("fotoPerfil");
+
+    const avatar =
+    document.getElementById("perfilAvatar");
+
+    const avatarSaldo =
+    document.getElementById("avatarSaldo");
+
+    const fotoHeader =
+    document.getElementById("fotoHeader");
+
+    const iconoHeader =
+    document.getElementById("iconoHeader");
+
+    if(foto){
+
+        imagen.src = foto;
+
+        imagen.classList.add("visible");
+
+        avatar.classList.add("oculto");
+
+        avatarSaldo.innerHTML = `
+            <img
+                src="${foto}"
+                alt="Foto"
+            >
+        `;
+
+        fotoHeader.src = foto;
+
+        fotoHeader.classList.add("visible");
+
+        iconoHeader.style.display = "none";
+
+    }else{
+
+        imagen.classList.remove("visible");
+
+        imagen.src = "";
+
+        avatar.classList.remove("oculto");
+
+        avatarSaldo.innerHTML = "👨";
+
+        fotoHeader.classList.remove("visible");
+
+        fotoHeader.src = "";
+
+        iconoHeader.style.display = "flex";
+    }
+}
+
+
+/* =====================================================
+   GUARDAR PERFIL
+===================================================== */
+
+function guardarPerfil(){
+
+    const nuevoNombre =
+    document
+    .getElementById("nuevoNombre")
+    .value
+    .trim();
+
+    if(nuevoNombre === ""){
+
+        mostrarMensajePerfil(
+            "Escribe un nombre.",
+            false
+        );
+
+        return;
+    }
+
+    let cuenta =
+    cuentas.find(function(c){
+
+        return(
+            String(c.id) ===
+            String(usuarioActual)
+        );
+
+    });
+
+    if(!cuenta){
+        return;
+    }
+
+    cuenta.nombre =
+    nuevoNombre;
+
+    localStorage.setItem(
+        "fincontrol_cuentas",
+        JSON.stringify(cuentas)
+    );
+
+    document
+    .getElementById("perfilNombre")
+    .textContent =
+    nuevoNombre;
+
+    document
+    .getElementById("nombreSaldo")
+    .textContent =
+    nuevoNombre;
+
+    document
+    .getElementById("usuarioNombreHeader")
+    .textContent =
+    nuevoNombre;
+
+    document
+    .getElementById("titularTarjeta")
+    .textContent =
+    nuevoNombre.toUpperCase();
+
+    mostrarMensajePerfil(
+        "✅ Nombre actualizado correctamente.",
+        true
+    );
+}
+
+
+/* =====================================================
+   MENSAJE PERFIL
+===================================================== */
+
+function mostrarMensajePerfil(texto,exito=true){
+
+    const mensaje =
+    document.getElementById(
+        "mensajePerfil"
+    );
+
+    mensaje.style.color =
+    exito
+    ?
+    "#16a34a"
+    :
+    "#dc2626";
+
+    mensaje.textContent = texto;
+
+    setTimeout(function(){
+
+        mensaje.textContent = "";
+
+    },2500);
+}
+
+
+/* =====================================================
+   GRAFICA
+===================================================== */
+
+function dibujarGrafica(){
+
+    const canvas =
+    document.getElementById("grafica");
+
+    if(!canvas){
+        return;
+    }
+
+    const contenedor =
+    canvas.parentElement;
+
+    const ancho =
+    Math.max(
+        contenedor.clientWidth - 36,
+        250
+    );
+
+    const alto = 220;
+
+    canvas.width = ancho * 2;
+    canvas.height = alto * 2;
+
+    canvas.style.width =
+    ancho + "px";
+
+    canvas.style.height =
+    alto + "px";
+
+    const ctx =
+    canvas.getContext("2d");
+
+    ctx.setTransform(
+        2,0,0,2,0,0
+    );
+
+    ctx.clearRect(
+        0,0,ancho,alto
+    );
+
+    if(movimientos.length === 0){
+
+        ctx.fillStyle = "#8a94a6";
+        ctx.font = "14px Arial";
+        ctx.textAlign = "center";
+
+        ctx.fillText(
+            "Agrega movimientos para ver tu gráfica",
+            ancho / 2,
+            alto / 2
+        );
+
+        return;
+    }
+
+    let saldo = 0;
+    let datos = [0];
+
+    movimientos.forEach(function(m){
+
+        if(m.tipo === "Ingreso"){
+
+            saldo += Number(m.cantidad);
+
+        }else{
+
+            saldo -= Number(m.cantidad);
+
+        }
+
+        datos.push(saldo);
+
+    });
+
+    let max = Math.max(...datos);
+    let min = Math.min(...datos);
+
+    if(max === min){
+
+        max += 100;
+        min -= 100;
+
+    }
+
+    const izquierda = 35;
+    const derecha = 15;
+    const arriba = 25;
+    const abajo = 30;
+
+    const anchoGrafica =
+    ancho - izquierda - derecha;
+
+    const altoGrafica =
+    alto - arriba - abajo;
+
+    function X(i){
+
+        if(datos.length === 1){
+            return izquierda;
+        }
+
+        return(
+            izquierda +
+            (
+                i /
+                (datos.length - 1)
+            ) *
+            anchoGrafica
+        );
+
+    }
+
+    function Y(valor){
+
+        return(
+            arriba +
+            (
+                (max - valor) /
+                (max - min)
+            ) *
+            altoGrafica
+        );
+
+    }
+
+    const cero = Y(0);
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        izquierda,
+        cero
+    );
+
+    ctx.lineTo(
+        ancho - derecha,
+        cero
+    );
+
+    ctx.strokeStyle = "#d1d5db";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    for(
+        let i = 0;
+        i < datos.length - 1;
+        i++
+    ){
+
+        const x1 = X(i);
+        const y1 = Y(datos[i]);
+
+        const x2 = X(i + 1);
+        const y2 = Y(datos[i + 1]);
+
+        ctx.beginPath();
+
+        ctx.moveTo(x1,y1);
+        ctx.lineTo(x2,y2);
+
+        ctx.strokeStyle =
+        datos[i + 1] >= datos[i]
+        ?
+        "#16a34a"
+        :
+        "#dc2626";
+
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+    }
+
+    datos.forEach(function(valor,i){
+
+        ctx.beginPath();
+
+        ctx.arc(
+            X(i),
+            Y(valor),
+            5,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle =
+        i === 0
+        ?
+        "#64748b"
+        :
+        datos[i] >= datos[i - 1]
+        ?
+        "#16a34a"
+        :
+        "#dc2626";
+
+        ctx.fill();
+
+    });
+
+    const saldoActual =
+    datos[datos.length - 1];
+
+    ctx.fillStyle =
+    saldoActual >= 0
+    ?
+    "#16a34a"
+    :
+    "#dc2626";
+
+    ctx.font =
+    "bold 13px Arial";
+
+    ctx.textAlign = "right";
+
+    ctx.fillText(
+        "Saldo: $" +
+        saldoActual.toLocaleString("es-CO"),
+        ancho - derecha,
+        15
+    );
+}
+
+
+/* =====================================================
+   MODO OSCURO
+===================================================== */
+
+function modoOscuro(){
+
+    document
+    .body
+    .classList
+    .toggle("oscuro");
+
+    const oscuro =
+    document.body.classList
+    .contains("oscuro");
+
+    document
+    .getElementById("btnTema")
+    .textContent =
+    oscuro
+    ?
+    "☀️"
+    :
+    "🌙";
+
+    localStorage.setItem(
+        "fincontrol_tema",
+        oscuro
+        ?
+        "oscuro"
+        :
+        "claro"
+    );
+
+    dibujarGrafica();
+}
+
+
+/* =====================================================
+   MENSAJE
+===================================================== */
+
+function mostrarMensaje(texto){
+
+    const elemento =
+    document.getElementById("mensaje");
+
+    elemento.style.color =
+    texto.includes("correctamente")
+    ?
+    "#16a34a"
+    :
+    "#dc2626";
+
+    elemento.textContent = texto;
+
+    setTimeout(function(){
+
+        elemento.textContent = "";
+
+    },2500);
+}
+
+
+/* =====================================================
+   TEMA GUARDADO
+===================================================== */
+
+if(
+    localStorage.getItem(
+        "fincontrol_tema"
+    ) === "oscuro"
+){
+
+    document
+    .body
+    .classList
+    .add("oscuro");
+
+    document
+    .getElementById("btnTema")
+    .textContent = "☀️";
+}
+
+
+/* =====================================================
+   INICIAR
+===================================================== */
+
+if(usuarioActual){
+
+    let cuenta =
+    cuentas.find(function(c){
+
+        return(
+            String(c.id) ===
+            String(usuarioActual)
+        );
+
+    });
+
+    if(cuenta){
+
+        document
+        .getElementById("pantallaCuenta")
+        .classList
+        .remove("mostrar");
+
+        cargarDatosUsuario();
+
+    }else{
+
+        localStorage.removeItem(
+            "fincontrol_usuario_actual"
+        );
+
+        document
+        .getElementById("pantallaCuenta")
+        .classList
+        .add("mostrar");
+    }
+
+}else{
+
+    document
+    .getElementById("pantallaCuenta")
+    .classList
+    .add("mostrar");
+}
+
+
+/* =====================================================
+   REDIMENSIONAR GRAFICA
+===================================================== */
+
+window.addEventListener(
+    "resize",
+    function(){
+
+        dibujarGrafica();
+
+    }
+);
+
+</script>
+
+</body>
+</html>
